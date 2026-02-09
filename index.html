@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Valentine gift</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #000;
+      color: white;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Background image */
+    #background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+
+    /* Loader and typed text centered but slightly higher */
+    #loader, #typedText {
+      position: absolute;
+      top: 40%; /* pushed higher */
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    #loader {
+      font-size: 6em; /* increased size of numbers */
+      font-weight: bold;
+    }
+    #typedText {
+      font-size: 3em; /* increased by 50% */
+      font-weight: bold;
+      display: none;
+      color: pink;
+      animation: glow 2s infinite alternate;
+      line-height: 1.5em;
+    }
+
+    /* Valentine container */
+    #valentine {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      width: 100%;
+      padding: 20px;
+      margin-top: 40px; /* pushed higher */
+    }
+    #valentine img {
+      width: 250px;
+      height: auto;
+      opacity: 0;
+      margin-bottom: 20px;
+      margin-top: -40px; /* pushed image higher */
+    }
+    #loveMessage {
+      font-size: 1.5em; /* increased by 50% */
+      font-style: italic;
+      color: pink;
+      display: none;
+      text-align: center;
+      max-width: 70%; /* shorter lines */
+      white-space: pre-line;
+      margin-bottom: 20px;
+      margin-top: -30px; /* pushed higher */
+    }
+    #extraMessage {
+      display: none;
+      text-align: center;
+      margin-top: 10px;
+    }
+    #extraMessage p {
+      margin: 5px 0;
+      font-size: 1.2em;
+      color: gold;
+      font-weight: bold;
+      text-shadow: 0 0 10px red, 0 0 20px pink;
+    }
+
+    /* Animations */
+    @keyframes zoomIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes glow {
+      0% { text-shadow: 0 0 5px red, 0 0 10px gold, 0 0 20px pink; }
+      100% { text-shadow: 0 0 15px red, 0 0 25px gold, 0 0 35px pink; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* Falling hearts */
+    .heart {
+      position: fixed;
+      top: -50px;
+      font-size: 24px;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Ribbons */
+    .ribbon {
+      position: fixed;
+      top: -50px;
+      width: 8px;
+      height: 40px;
+      opacity: 0.9;
+      animation: ribbonFall linear forwards;
+    }
+    @keyframes ribbonFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background image -->
+  <img id="background" src="background.jpg" alt="Background">
+
+  <div id="loader">Loading...</div>
+  <div id="typedText"></div>
+  <div id="valentine">
+    <img id="valentineImg" src="milly.jpg" alt="Valentine Image">
+    <div id="loveMessage"></div>
+    <div id="extraMessage">
+      <p>Happy Valentines Day my love</p>
+      <p>From Sammy your prince</p>
+    </div>
+  </div>
+
+  <script>
+    let count = 1;
+    const loader = document.getElementById("loader");
+    const typedText = document.getElementById("typedText");
+    const valentine = document.getElementById("valentine");
+    const valentineImg = document.getElementById("valentineImg");
+    const loveMessage = document.getElementById("loveMessage");
+    const extraMessage = document.getElementById("extraMessage");
+
+    const colors = ["red", "gold", "pink"];
+
+    const interval = setInterval(() => {
+      loader.textContent = count;
+      loader.style.color = colors[count - 1];
+      loader.style.animation = "zoomIn 1s ease-in-out";
+      count++;
+      if (count > 3) {
+        clearInterval(interval);
+        setTimeout(() => {
+          loader.style.display = "none";
+          typedText.style.display = "block";
+          typeWriterLines(["SAMMY", "AND", "MILLY"], typedText, () => {
+            // Fade out after 2.5s
+            setTimeout(() => {
+              typedText.style.animation = "fadeOut 2s forwards";
+              setTimeout(() => {
+                typedText.style.display = "none";
+                // Show image zoom in
+                valentine.style.display = "flex";
+                valentineImg.style.animation = "zoomIn 2s forwards";
+                setTimeout(() => {
+                  // Fade out image after 4s
+                  valentineImg.style.animation = "fadeOut 2s forwards";
+                  setTimeout(() => {
+                    valentineImg.style.display = "none";
+                    // Show romantic words
+                    loveMessage.style.display = "block";
+                    typeWriter(
+                      "You are a blessing in my life.\n\nI can't imagine my life without you\n\nand I'll continue to love you till eternity, beautiful girl.\n\nI love you to the moon and back.",
+                      loveMessage,
+                      () => { 
+                        // Show extra message
+                        extraMessage.style.display = "block";
+                        // Start ribbons
+                        startRibbons(); 
+                      }
+                    );
+                  }, 2000);
+                }, 4000);
+              }, 2000);
+            }, 2500);
+          });
+        }, 2000);
+      }
+    }, 1500);
+
+    function typeWriter(text, element, callback) {
+      let i = 0;
+      const speed = 100;
+      function typing() {
+        if (i < text.length) {
+          element.textContent += text.charAt(i);
+          i++;
+          setTimeout(typing, speed);
+        } else if (callback) {
+          callback();
+        }
+      }
+      typing();
+    }
+
+    // Type multiple lines sequentially
+    function typeWriterLines(lines, element, callback) {
+      let lineIndex = 0;
+      function typeLine() {
+        if (lineIndex < lines.length) {
+          let i = 0;
+          const text = lines[lineIndex];
+          const speed = 100;
+          const lineElement = document.createElement("div");
+          element.appendChild(lineElement);
+          function typing() {
+            if (i < text.length) {
+              lineElement.textContent += text.charAt(i);
+              i++;
+              setTimeout(typing, speed);
+            } else {
+              lineIndex++;
+              setTimeout(typeLine, 500);
+            }
+          }
+          typing();
+        } else if (callback) {
+          callback();
+        }
+      }
+      typeLine();
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = "❤";
+      const heartColors = ["red", "gold", "pink"];
+      heart.style.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.animationDuration = (3 + Math.random() * 2) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 5000);
+    }
+    setInterval(createHeart, 500);
+
+    /* Ribbons shower */
+    function startRibbons() {
+      const ribbonColors = ["red", "gold", "pink", "blue", "purple", "green"];
+      for (let i = 0; i < 100; i++) {
+        const ribbon = document.createElement("div");
+        ribbon.classList.add("ribbon");
+        ribbon.style.backgroundColor = ribbonColors[Math.floor(Math.random() * ribbonColors.length)];
+        ribbon.style.left = Math.random() * window.innerWidth + "px";
+        ribbon.style.animationDuration = (3 + Math.random() * 3) + "s";
+        document.body.appendChild(ribbon);
+        setTimeout(() => { ribbon.remove(); }, 6000);
+      }
+    }
+  </script>
+</body>
+</html>
